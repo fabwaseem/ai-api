@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { authGuard } from "./guards/auth.guard";
-import { adobeMeta, stockPrompt } from "./controllers/chat";
-import { generateApiKey } from "./controllers/apiKey";
+import { adobeMeta, stockPrompt } from "./Controllers/chat";
+import { generateApiKey } from "./Controllers/apiKey";
 
 const router = Router();
 
