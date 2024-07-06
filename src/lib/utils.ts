@@ -1,4 +1,6 @@
 import OpenAI, { APIError, OpenAIError } from "openai";
+import { v4 as uuidv4 } from "uuid";
+import ApiKey from "../models/ApiKey";
 
 const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
@@ -50,6 +52,37 @@ export const generateResponse = async ({
   }
 };
 
-export const verifyApiKey = (key: string) => {
-  return key === process.env.API_KEY;
+export interface ApiKeyVerificationResult {
+  isValid: boolean;
+  message?: string;
+}
+
+export const verifyApiKey = async (
+  key: string
+): Promise<ApiKeyVerificationResult> => {
+  const apiKey = await ApiKey.findOne({ key });
+  if (!apiKey) {
+    return { isValid: false, message: "Invalid API key" };
+  }
+
+  if (!apiKey.active) {
+    return {
+      isValid: false,
+      message: "API key is diabled, please contact admin",
+    };
+  }
+
+  if (apiKey.usageCount >= apiKey.totalLimit) {
+    return { isValid: false, message: "API usage limit exceeded" };
+  }
+
+  apiKey.usageCount += 1;
+  apiKey.lastUsed = new Date();
+  await apiKey.save();
+
+  return { isValid: true };
+};
+
+export const generateRandomKey = (): string => {
+  return uuidv4();
 };

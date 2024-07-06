@@ -2,42 +2,34 @@ import { NextFunction, Request, Response } from "express";
 import { statusCodes } from "../lib/statusCode.constants";
 import { verifyApiKey } from "../lib/utils";
 
-
 export const authGuard = async (
   request: Request,
   response: Response,
   next: NextFunction
 ) => {
   try {
-    const header = request.headers?.authorization;
-    if (!header)
+    const apiKey = request.header("X-API-Key");
+    if (!apiKey) {
       return response
         .status(statusCodes.unauthorized)
-        .json({ message: "Authorization header is missing" });
+        .json({ message: "API key is missing" });
+    }
 
-    const tokenParts = header.split(" ");
-    if (tokenParts.length !== 2 || tokenParts[0] !== "Bearer")
+    const verificationResult = await verifyApiKey(apiKey);
+
+    if (!verificationResult.isValid) {
       return response
         .status(statusCodes.unauthorized)
-        .json({ error: "Invalid token format" });
+        .json({ message: verificationResult.message });
+    }
 
-    const token = tokenParts[1];
-    if (!token)
-      return response
-        .status(statusCodes.unauthorized)
-        .json({ message: "Access token is missing" });
-
-    const verified = verifyApiKey(token);
-
-    if (!verified)
-      return response
-        .status(statusCodes.unauthorized)
-        .json({ message: "Unauthorized" });
+    // Attach the API key to the request for potential later use
+    (request as any).apiKey = apiKey;
 
     return next();
   } catch (error) {
     response
       .status(statusCodes.internalServerError)
-      .json({ message: "Invalid access token" });
+      .json({ message: "Error verifying API key" });
   }
 };
