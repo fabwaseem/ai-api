@@ -28,6 +28,7 @@ export const authGuard = async (
 
     return next();
   } catch (error) {
+    console.error("Error verifying API key", error);
     response
       .status(statusCodes.internalServerError)
       .json({ message: "Error verifying API key" });
