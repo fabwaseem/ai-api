@@ -37,11 +37,12 @@ export const generateResponse = async ({
       usage: chatCompletion.usage,
     };
   } catch (error) {
+    console.error("Error generating response", error);
     if (error instanceof APIError) {
       return {
         success: false,
         message: error.message,
-        code: error.code,
+        code: error.status,
       };
     }
     return {

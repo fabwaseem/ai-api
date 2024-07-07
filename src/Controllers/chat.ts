@@ -18,7 +18,7 @@ export const stockPrompt = async (req: Request, res: Response) => {
   });
 
   if (!data.success) {
-    return res.status(Number(data.code || 500)).json({
+    return res.status(500).json({
       message: data.message,
       success: false,
     });
