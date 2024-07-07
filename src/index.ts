@@ -5,7 +5,6 @@ import { statusCodes } from "./lib/statusCode.constants";
 import createHttpError from "http-errors";
 import cors from "cors";
 import dotenv from "dotenv";
-import rateLimit from "express-rate-limit";
 import mongoose from "mongoose";
 
 dotenv.config();
@@ -21,12 +20,8 @@ app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
 app.use(cors());
 
-const limiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 1000,
-});
 
-app.use(limiter);
+
 app.use("/api", router);
 
 app.use((request, response, next) =>
