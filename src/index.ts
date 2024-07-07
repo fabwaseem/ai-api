@@ -35,7 +35,7 @@ app.use(
 app.get("/", (req, res) => {
   res.send("Hello, TypeScript with Express!");
 });
-
+ 
 mongoose
   .connect(process.env.MONGODB_URI as string)
   .then(() => {

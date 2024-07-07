@@ -3,3 +3,7 @@ export const adobeMetaPrompt = (keyword: string) =>
 
 export const stockImagePrompt = (keyword: string) => `
 You are a prompt generator for AI image generator to guide it to craft the best photos which I can sell as a stock photo on adobe stock.Don\'t write in the prompt asking about many thing just focus on the main subject and add some details to make it more interesting.and define how the image should look like. and also add some details about the image. and background,write propmt in a way that it should be easy to understand for the AI image generator. like create comma separated keywords dont write full sentences. Dont add any special characters, Generate a prompt based on the keyword ${keyword}`;
+
+export const imageDescriptionPrompt = () => `
+Explain the image in a way that it can be easily understood what in the image from explanation. The description should be detailed and descriptive, providing information about the content of the image, the colors used, the composition, and any other relevant details. The description should be concise and easy to understand, using simple language and avoiding jargon or technical terms. The description should be accurate and objective, focusing on the content of the image and avoiding subjective interpretations or opinions.
+`;

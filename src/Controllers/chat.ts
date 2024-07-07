@@ -1,6 +1,15 @@
 import { Request, Response } from "express";
-import { generateResponse } from "../lib/utils";
-import { adobeMetaPrompt, stockImagePrompt } from "../lib/prompts";
+import { generateResponse, generateVisionResponse } from "../lib/utils";
+import {
+  adobeMetaPrompt,
+  imageDescriptionPrompt,
+  stockImagePrompt,
+} from "../lib/prompts";
+import ApiKey from "../models/ApiKey";
+
+interface CustomRequest extends Request {
+  apiKey?: string;
+}
 
 export const stockPrompt = async (req: Request, res: Response) => {
   const { keyword, model } = req.body;
@@ -26,23 +35,91 @@ export const stockPrompt = async (req: Request, res: Response) => {
     return res.status(200).json(data);
   }
 };
-export const adobeMeta = async (req: Request, res: Response) => {
-  const { keyword, model } = req.body;
-  if (!keyword) {
+export const adobeMeta = async (req: CustomRequest, res: Response) => {
+  const { keyword, imageBase64, model } = req.body;
+  const key = req.apiKey;
+  if (!keyword && !imageBase64) {
     return res.status(400).json({
       success: false,
-      message: "Keyword is required",
+      message: "Keyword or image is required",
     });
   }
 
-  const data = await generateResponse({
+  if (imageBase64) {
+    const imageData = await generateVisionResponse({
+      model,
+      prompt: imageDescriptionPrompt(),
+      base64: imageBase64,
+    });
+
+    const apiKey = await ApiKey.findOne({ key });
+    apiKey.usageCount += 1;
+    apiKey.lastUsed = new Date();
+    await apiKey.save();
+
+    if (!imageData.success) {
+      return res.status(500).json({
+        message: imageData.message,
+        success: false,
+      });
+    } else {
+      const data = await generateResponse({
+        model,
+        prompt: adobeMetaPrompt(imageData.completion),
+        json: true,
+      });
+
+      if (!data.success) {
+        return res.status(500).json({
+          message: data.message,
+          success: false,
+        });
+      } else {
+        data.usage.prompt_tokens += imageData.usage.prompt_tokens;
+        data.usage.completion_tokens += imageData.usage.completion_tokens;
+        data.usage.total_tokens += imageData.usage.total_tokens;
+        const newData = {
+          ...data,
+          imageDescription: imageData.completion,
+        };
+        return res.status(200).json(newData);
+      }
+    }
+  } else {
+    const data = await generateResponse({
+      model,
+      prompt: adobeMetaPrompt(keyword),
+      json: true,
+    });
+
+    if (!data.success) {
+      return res.status(Number(data.code || 500)).json({
+        message: data.message,
+        success: false,
+      });
+    } else {
+      return res.status(200).json(data);
+    }
+  }
+};
+
+export const imageDescription = async (req: Request, res: Response) => {
+  const { imageBase64, model } = req.body;
+  if (!imageBase64) {
+    return res.status(400).json({
+      success: false,
+      message: "Image base64 is required",
+    });
+  }
+
+  const data = await generateVisionResponse({
     model,
-    prompt: adobeMetaPrompt(keyword),
-    json: true,
+    prompt: imageDescriptionPrompt(),
+    base64: imageBase64,
   });
 
   if (!data.success) {
-    return res.status(Number(data.code || 500)).json({
+    return res.status(500).json({
       message: data.message,
       success: false,
     });

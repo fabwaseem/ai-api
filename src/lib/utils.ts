@@ -52,6 +52,67 @@ export const generateResponse = async ({
     };
   }
 };
+export const generateVisionResponse = async ({
+  model = "gpt-4o",
+  prompt,
+  base64,
+  json = false,
+}: {
+  model?: string;
+  prompt: string;
+  base64: string;
+  json?: boolean;
+}) => {
+  try {
+    const chatCompletion = await openai.chat.completions.create({
+      messages: [
+        {
+          role: "user",
+          content: [
+            {
+              type: "text",
+              text: prompt,
+            },
+            {
+              type: "image_url",
+              image_url: {
+                url: "data:image/jpeg;base64," + base64,
+                detail: "low",
+                
+              },
+            },
+          ],
+        },
+      ],
+      model,
+      response_format: { type: json ? "json_object" : "text" },
+    });
+    let completion = chatCompletion.choices[0].message.content;
+    if (json) {
+      completion = JSON.parse("" + completion);
+    }
+    return {
+      success: true,
+      completion,
+      model,
+      usage: chatCompletion.usage,
+    };
+  } catch (error) {
+    console.error("Error generating response", error);
+    if (error instanceof APIError) {
+      return {
+        success: false,
+        message: error.message,
+        code: error.status,
+      };
+    }
+    return {
+      success: false,
+      message: "Some thing went wrong, please try again",
+      code: 500,
+    };
+  }
+};
 
 export interface ApiKeyVerificationResult {
   isValid: boolean;
