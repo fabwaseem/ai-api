@@ -9,6 +9,7 @@ import ApiKey from "../models/ApiKey";
 
 interface CustomRequest extends Request {
   apiKey?: string;
+  openAiApiKey?: string;
 }
 
 export const stockPrompt = async (req: Request, res: Response) => {
@@ -38,6 +39,8 @@ export const stockPrompt = async (req: Request, res: Response) => {
 export const adobeMeta = async (req: CustomRequest, res: Response) => {
   const { keyword, imageBase64, model } = req.body;
   const key = req.apiKey;
+  const openAiApiKey = req.openAiApiKey;
+
   if (!keyword && !imageBase64) {
     return res.status(400).json({
       success: false,
@@ -90,6 +93,7 @@ export const adobeMeta = async (req: CustomRequest, res: Response) => {
       model,
       prompt: adobeMetaPrompt(keyword),
       json: true,
+      apiKey: openAiApiKey,
     });
 
     if (!data.success) {

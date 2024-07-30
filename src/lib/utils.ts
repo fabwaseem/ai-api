@@ -2,20 +2,22 @@ import OpenAI, { APIError, OpenAIError } from "openai";
 import { v4 as uuidv4 } from "uuid";
 import ApiKey from "../models/ApiKey";
 
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-});
-
 export const generateResponse = async ({
   model = "gpt-3.5-turbo",
   prompt,
   json = false,
+  apiKey,
 }: {
   model: string;
   prompt: string;
   json?: boolean;
+  apiKey?: string;
 }) => {
   try {
+    const openai = new OpenAI({
+      apiKey: apiKey ? apiKey : process.env.OPENAI_API_KEY,
+    });
+
     const chatCompletion = await openai.chat.completions.create({
       messages: [
         {
@@ -57,13 +59,18 @@ export const generateVisionResponse = async ({
   prompt,
   base64,
   json = false,
+  apiKey,
 }: {
   model?: string;
   prompt: string;
   base64: string;
   json?: boolean;
+  apiKey?: string;
 }) => {
   try {
+    const openai = new OpenAI({
+      apiKey: apiKey ? apiKey : process.env.OPENAI_API_KEY,
+    });
     const chatCompletion = await openai.chat.completions.create({
       messages: [
         {
@@ -78,7 +85,6 @@ export const generateVisionResponse = async ({
               image_url: {
                 url: "data:image/jpeg;base64," + base64,
                 detail: "low",
-                
               },
             },
           ],

@@ -9,10 +9,16 @@ export const authGuard = async (
 ) => {
   try {
     const apiKey = request.header("X-API-Key");
-    if (!apiKey) {
+    const openAiApiKey = request.header("OpenAI-ApiKey");
+    if (!apiKey && !openAiApiKey) {
       return response
         .status(statusCodes.unauthorized)
         .json({ message: "API key is missing" });
+    }
+
+    if (openAiApiKey) {
+      (request as any).openAiApiKey = openAiApiKey;
+      return next();
     }
 
     const verificationResult = await verifyApiKey(apiKey);
